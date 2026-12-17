@@ -1,5 +1,5 @@
 import requests
-import random
+import secrets
 import string
 import smtplib
 import ssl
@@ -22,7 +22,7 @@ receiver_email = "" # receiving address(es) use ["email1, email2, email3"] for m
 
 
 def random_string(stringlength=password_length):
-    return ''.join(random.choice(character_types) for i in range(stringlength))
+    return ''.join(secrets.choice(character_types) for _ in range(stringlength))
 
 
 def set_new_psk(new_psk, ssid=ssid_number):
@@ -37,7 +37,7 @@ def set_new_psk(new_psk, ssid=ssid_number):
 
     response = requests.request("PUT", url, data=payload, headers=headers)
 
-    print(str(response.status_code) + " - " + response.text)
+    print(f"Meraki update returned HTTP {response.status_code}")
     return(response.status_code)
  
     
@@ -102,7 +102,9 @@ def send_password_email(new_psk_param):
         server.sendmail(
             sender_email, receiver_email, message.as_string()
         )
- 
-new_psk = random_string(password_length)
-if set_new_psk(new_psk) == 200:
-    send_password_email(new_psk)
+
+
+if __name__ == "__main__":
+    new_psk = random_string(password_length)
+    if set_new_psk(new_psk) == 200:
+        send_password_email(new_psk)
